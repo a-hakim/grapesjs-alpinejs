@@ -216,15 +216,15 @@ export default (editor, opts = {}) => {
         const currentTraits = this.get('traits') || [];
         
         // Add Alpine.js traits if they don't exist
-        alpineTraits.forEach(trait => {
-          const existingTrait = currentTraits.find(t => 
-            (typeof t === 'string' ? t : t.name) === trait.name
-          );
-          
-          if (!existingTrait) {
-            this.addTrait(trait);
-          }
-        });
+        const missingTraits = alpineTraits.filter(trait => !currentTraits.find(t =>
+          (typeof t === 'string' ? t : t.name) === trait.name
+        ));
+
+        // Add to the collection directly: addTrait() triggers `component:toggled`,
+        // which re-renders the whole Traits panel for every component created.
+        if (missingTraits.length) {
+          this.traits.add(missingTraits);
+        }
       },
     });
   });
